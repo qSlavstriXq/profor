@@ -1,17 +1,50 @@
 {% extends "base.html" %}
 
 {% block title %}Мои результаты — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>Мои результаты</h1>
+<header class="section-banner">
+  <div>
+    <h1>Мои результаты</h1>
+    {% if not participant %}
+      <p>Если вы уже проходили тесты, введите свой код участника.</p>
+    {% else %}
+      <p>Здесь собраны пройденные тесты и история ваших результатов.</p>
+    {% endif %}
+  </div>
+  {% if attempts or external %}
+    <a class="button" href="{% url 'proftests:strategy' %}">Моя стратегия</a>
+  {% endif %}
+</header>
 
 {% if participant %}
-  <div class="code-box">
-    Ваш код участника: <strong class="code-box__code">{{ participant.code }}</strong>
-  </div>
-  {% include "proftests/includes/grade_form.html" %}
-
+<div class="work-split">
+  <div class="detail-sections">
+  {% if attempts %}
+    <section class="panel">
+      <h2>Пройденные тесты</h2>
+      <ul class="record-list">
+        {% for attempt in attempts %}
+          <li class="attempts__item">
+            <a href="{% url 'proftests:result' attempt.pk %}">
+              <span><strong>{{ attempt.test.title }}</strong> <span class="note">{{ attempt.finished_at|date:"j E Y, H:i" }}</span></span>
+              <span class="record-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="callout-link" href="{% url 'proftests:list' %}">Выбрать другой тест</a>
+    </section>
+  {% elif not external %}
+    <section class="panel">
+      <h2>Пока нет пройденных тестов</h2>
+      <p>Выберите профтест. Когда ответите на вопросы, результат появится здесь.</p>
+      <a class="button button--primary" href="{% url 'proftests:list' %}">Выбрать профтест</a>
+    </section>
+  {% endif %}
   {% if external %}
+    <section class="panel">
     <h2>Результаты из других источников</h2>
     {% for result in external %}
       <article class="card">
@@ -24,36 +57,40 @@
         </ul>
       </article>
     {% endfor %}
+    </section>
   {% endif %}
-
-  {% if attempts or external %}
-    {% if attempts %}<h2>Тесты на сайте</h2>{% endif %}
-    <ul class="attempts">
-      {% for attempt in attempts %}
-        <li class="attempts__item">
-          <a href="{% url 'proftests:result' attempt.pk %}">{{ attempt.test.title }}</a>
-          <span class="note">{{ attempt.finished_at|date:"j E Y, H:i" }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-    <a class="button button--primary" href="{% url 'proftests:strategy' %}">Моя стратегия</a>
-  {% else %}
-    <p>Вы ещё не проходили тесты. <a href="{% url 'proftests:list' %}">Перейти к тестам</a></p>
-  {% endif %}
-
-  <form method="post" action="{% url 'proftests:forget_code' %}">
-    {% csrf_token %}
-    <button class="button button--link" type="submit">Это не мой код: выйти на этом устройстве</button>
-  </form>
+  </div>
+  <aside class="panel panel--blue member-settings">
+    <h2>Код участника</h2>
+    <strong class="member-code">{{ participant.code }}</strong>
+    <p class="note">Сохраните код, чтобы открыть результаты на другом устройстве.</p>
+    {% include "proftests/includes/grade_form.html" %}
+    <form method="post" action="{% url 'proftests:forget_code' %}">
+      {% csrf_token %}
+      <button class="button button--link" type="submit">Выйти на этом устройстве</button>
+    </form>
+  </aside>
+</div>
 {% else %}
-  <p>Если вы уже проходили тесты, введите свой код участника.</p>
-  {% if error %}<div class="alert alert--error" role="alert">{{ error }}</div>{% endif %}
-  <form class="code-form" method="post">
-    {% csrf_token %}
-    <label for="code">Код участника</label>
-    <input id="code" name="code" placeholder="P-7F3K9Q" autocomplete="off" required>
-    <button class="button button--primary" type="submit">Показать результаты</button>
-  </form>
-  <p>Ещё нет кода? Он появится после первого теста. <a href="{% url 'proftests:list' %}">Пройти тест</a></p>
+<div class="work-split work-split--reader">
+  <section class="panel">
+    <h2>Открыть сохранённые результаты</h2>
+    {% if error %}<div class="alert alert--error" role="alert" id="code-error">{{ error }}</div>{% endif %}
+    <form class="access-form" method="post">
+      {% csrf_token %}
+      <label for="code">
+        Код участника
+        <input id="code" name="code" placeholder="P-7F3K9Q" autocomplete="off" spellcheck="false"
+               {% if error %}aria-describedby="code-error" aria-invalid="true"{% endif %} required>
+      </label>
+      <button class="button button--primary" type="submit">Показать результаты</button>
+    </form>
+  </section>
+  <aside class="panel panel--mint">
+    <h2>Ещё нет кода?</h2>
+    <p>Он появится после первого теста. Сохраните его, чтобы вернуться к результатам и открыть стратегию.</p>
+    <a class="callout-link" href="{% url 'proftests:list' %}">Выбрать профтест</a>
+  </aside>
+</div>
 {% endif %}
 {% endblock %}

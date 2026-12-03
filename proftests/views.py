@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -19,7 +20,11 @@ MAX_PROFESSIONS = 10
 
 
 def test_list(request):
-    tests = Test.objects.filter(is_active=True)
+    tests = (
+        Test.objects.filter(is_active=True)
+        .annotate(question_count=Count("questions"))
+        .order_by("pk")
+    )
     return render(request, "proftests/test_list.html", {"tests": tests})
 
 

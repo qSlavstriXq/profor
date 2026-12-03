@@ -27,7 +27,14 @@ def programs(request):
         {"code": code, "label": label, "value": scores.get(code, "")}
         for code, label in Subject.choices
     ]
-    context = {"fields": fields, "results": None}
+    common_subjects = {Subject.MATH, Subject.RUSSIAN}
+    additional_fields = [field for field in fields if field["code"] not in common_subjects]
+    context = {
+        "common_fields": [field for field in fields if field["code"] in common_subjects],
+        "additional_fields": additional_fields,
+        "has_additional_scores": any(field["code"] in scores for field in additional_fields),
+        "results": None,
+    }
     if not scores:
         return render(request, "admissions/programs.html", context)
 

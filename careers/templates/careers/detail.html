@@ -2,18 +2,42 @@
 
 {% block title %}{{ profession.title }} — {{ SITE_NAME }}{% endblock %}
 {% block description %}{{ profession.description|truncatewords:25 }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<p><a href="{% url 'careers:list' %}">← Все профессии</a></p>
-<h1>{{ profession.title }}</h1>
-{% if not profession.verified %}
-  <span class="badge badge--unverified" title="Описание составлено нами и ещё не проверено экспертом">Не проверено</span>
-{% endif %}
+<header class="section-banner">
+  <div>
+    <a class="back-link" href="{% url 'careers:list' %}">← Все профессии</a>
+    <h1>{{ profession.title }}</h1>
+    <p>{{ profession.description }}</p>
+    {% if not profession.verified %}
+      <span class="badge badge--unverified" title="Описание составлено нами и ещё не проверено экспертом">Не проверено</span>
+    {% endif %}
+  </div>
+</header>
 
-<p class="profession__description">{{ profession.description }}</p>
+<div class="work-split work-split--filter">
+  <aside class="work-rail">
+    {% if subjects %}
+      <section class="panel panel--mint">
+        <h2>Какие предметы пригодятся</h2>
+        <p>{{ subjects|join:", " }}.</p>
+        <p class="note">Точный список экзаменов зависит от вуза или колледжа.</p>
+      </section>
+    {% endif %}
+    <nav class="panel" aria-label="На странице">
+      <ul class="record-list">
+        <li><a href="#profession-video">Видео</a></li>
+        {% if tests %}<li><a href="#profession-fit">Кому подходит</a></li>{% endif %}
+        <li><a href="#profession-study">Где учиться</a></li>
+        {% if courses %}<li><a href="#profession-courses">Курсы для школьников</a></li>{% endif %}
+      </ul>
+    </nav>
+  </aside>
+  <div class="detail-sections">
 
 {# Плеер RuTube или VK Видео: ролики с официальных каналов, файлы у себя не храним #}
-<section class="profession__section">
+<section class="profession__section panel" id="profession-video">
   <h2>Видео о профессии</h2>
   {% for video in videos %}
     <figure class="video">
@@ -33,27 +57,19 @@
   {% endfor %}
 </section>
 
-{% if subjects %}
-<section class="profession__section">
-  <h2>Какие предметы пригодятся</h2>
-  <p>{{ subjects|join:", " }}.</p>
-  <p class="note">Для 9 класса это предметы ОГЭ, для 10–11 класса — ЕГЭ. Точный список экзаменов зависит от вуза или колледжа.</p>
-</section>
-{% endif %}
-
 {% if tests %}
-<section class="profession__section">
+<section class="profession__section panel" id="profession-fit">
   <h2>Кому подходит</h2>
   <ul>
     {% for test in tests %}
       <li>{{ test.title }}: {{ test.scales|join:", " }}</li>
     {% endfor %}
   </ul>
-  <p><a href="{% url 'proftests:list' %}">Пройти профтест</a></p>
+  <a class="button" href="{% url 'proftests:list' %}">Пройти профтест</a>
 </section>
 {% endif %}
 
-<section class="profession__section">
+<section class="profession__section panel" id="profession-study">
   <h2>Где учиться</h2>
   {% if programs %}
     <ul>
@@ -61,14 +77,14 @@
         <li>{{ program.university.short_name|default:program.university.name }}: {{ program.name }} ({{ program.direction_code }})</li>
       {% endfor %}
     </ul>
-    <p><a href="{% url 'admissions:programs' %}">Узнать свои шансы на поступление</a></p>
+    <a class="button" href="{% url 'admissions:programs' %}">Подобрать программы по баллам</a>
   {% else %}
     <p>Подходящих программ в нашей базе пока нет. База вузов пополняется.</p>
   {% endif %}
 </section>
 
 {% if courses %}
-<section class="profession__section">
+<section class="profession__section panel" id="profession-courses">
   <h2>Курсы и школы для школьников</h2>
   <ul class="courses">
     {% for course in courses %}
@@ -84,7 +100,7 @@
 {% endif %}
 
 {% if profession.links %}
-<section class="profession__section">
+<section class="profession__section panel">
   <h2>Подробнее</h2>
   <ul>
     {% for link in profession.links %}
@@ -93,4 +109,6 @@
   </ul>
 </section>
 {% endif %}
+  </div>
+</div>
 {% endblock %}

@@ -1,21 +1,30 @@
 {% extends "base.html" %}
 
 {% block title %}Моя стратегия — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>Моя стратегия</h1>
+<header class="section-banner">
+  <div>
+    <a class="back-link" href="{% url 'proftests:my_results' %}">← Мои результаты</a>
+    <h1>Моя стратегия</h1>
+    <p>Направления, которые стоит изучить, и следующие шаги с учётом вашего класса и результатов.</p>
+  </div>
+  {% if participant.grade %}<span class="banner-stat"><strong>{{ participant.grade }}</strong> Класс</span>{% endif %}
+</header>
 
-{% include "proftests/includes/grade_form.html" %}
-{% if not participant.grade %}
-  <p class="note">Укажите класс: от него зависят советы. В 9 классе важно выбрать профиль или колледж, в 11 — вуз.</p>
-{% endif %}
-
+<div class="work-split">
+<div class="detail-sections">
 {% if not has_tests %}
-  <p>Стратегия строится по результатам профтестов. Сначала пройдите хотя бы один тест.</p>
-  <a class="button button--primary" href="{% url 'proftests:list' %}">Пройти профтест</a>
-
+  <section class="panel">
+    <h2>Начните с профтеста</h2>
+    <p>Сначала пройдите хотя бы один тест, чтобы составить стратегию по своим результатам.</p>
+    <a class="button button--primary" href="{% url 'proftests:list' %}">Пройти профтест</a>
+  </section>
 {% elif not strategy %}
   {# Ключ Qwen есть, но стратегию ещё не составляли (или данные поменялись) #}
+  <section class="panel">
+  <h2>Составить персональный план</h2>
   <p>ИИ-помощник разберёт ваши результаты, предложит направления поступления
      и подскажет, какие курсы и тесты пройти дальше.</p>
   {% if not has_scores and participant.grade != 9 %}
@@ -27,27 +36,38 @@
     <button class="button button--primary" type="submit">Составить стратегию</button>
   </form>
   <p class="note">Это займёт до минуты.</p>
+  </section>
 
 {% else %}
-  {% if source == "stub" %}
-    <div class="alert alert--info">Это краткие итоги без ИИ-помощника. Полная стратегия появится, когда он будет подключён.</div>
-  {% endif %}
+  <section class="panel panel--blue">
+    <h2>Главное по результатам</h2>
+    <p class="strategy__summary">
+      {% if source == "stub" %}
+        Это краткие итоги без ИИ-помощника. Ниже — направления, которые можно изучить по результатам тестов.
+      {% else %}
+        {{ strategy.summary }}
+      {% endif %}
+    </p>
+  </section>
 
-  <p class="strategy__summary">{{ strategy.summary }}</p>
-
-  {% if strategy.test_analysis %}
-    <section class="strategy__section">
-      <h2>Разбор тестов</h2>
-      {% for item in strategy.test_analysis %}
-        <article class="card">
-          <h3 class="card__title">{{ item.title }}</h3>
-          <p>{{ item.summary }}</p>
-        </article>
-      {% endfor %}
+  {% if strategy.plan %}
+    <section class="panel" id="strategy-plan">
+      <h2>План по классам</h2>
+      <ol class="strategy-plan">
+        {% for item in strategy.plan %}
+          <li>
+            <h3>{{ item.grade }} класс</h3>
+            <ul>
+              {% for step in item.steps %}<li>{{ step }}</li>{% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ol>
     </section>
   {% endif %}
 
-  <section class="strategy__section">
+  {% if strategy.directions %}
+  <section class="panel" id="strategy-directions">
     <h2>Возможные направления</h2>
     {% for direction in strategy.directions %}
       <article class="card">
@@ -69,23 +89,10 @@
       </article>
     {% endfor %}
   </section>
-
-  {% if strategy.plan %}
-    <section class="strategy__section">
-      <h2>План по классам</h2>
-      {% for item in strategy.plan %}
-        <article class="card">
-          <h3 class="card__title">{{ item.grade }} класс</h3>
-          <ul>
-            {% for step in item.steps %}<li>{{ step }}</li>{% endfor %}
-          </ul>
-        </article>
-      {% endfor %}
-    </section>
   {% endif %}
 
   {% if strategy.next_steps %}
-    <section class="strategy__section">
+    <section class="panel" id="strategy-next">
       <h2>Что пройти дальше</h2>
       <ul class="next-steps">
         {% for step in strategy.next_steps %}
@@ -110,7 +117,37 @@
     </section>
   {% endif %}
 
+  {% if strategy.test_analysis %}
+    <section class="panel">
+      <h2>Разбор тестов</h2>
+      {% for item in strategy.test_analysis %}
+        <article class="card">
+          <h3 class="card__title">{{ item.title }}</h3>
+          <p>{{ item.summary }}</p>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+
   <p class="note">Стратегия носит рекомендательный характер. Шансы поступления рассчитаны программой
      по проходным баллам прошлых лет, а не ИИ.</p>
 {% endif %}
+</div>
+<aside class="work-rail">
+  <section class="panel panel--blue member-settings">
+    <h2>Ваш класс</h2>
+    <p class="note">От класса зависит план: выбор профиля, колледжа или подготовка к поступлению в вуз.</p>
+    {% include "proftests/includes/grade_form.html" %}
+  </section>
+  {% if strategy.plan or strategy.directions or strategy.next_steps %}
+    <nav class="panel" aria-label="Разделы стратегии">
+      <ul class="record-list">
+        {% if strategy.plan %}<li><a href="#strategy-plan">План по классам</a></li>{% endif %}
+        {% if strategy.directions %}<li><a href="#strategy-directions">Возможные направления</a></li>{% endif %}
+        {% if strategy.next_steps %}<li><a href="#strategy-next">Что пройти дальше</a></li>{% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+</aside>
+</div>
 {% endblock %}

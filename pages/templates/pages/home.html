@@ -1,39 +1,79 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block body_class %}page-home{% endblock %}
-
-{% block hero %}
-<section class="hero">
-  {# Фото для баннера: положите файл в static/img/hero.jpg и раскомментируйте строку #}
-  {# <img class="hero__image" src="{% static 'img/hero.jpg' %}" alt=""> #}
-  <div class="container hero__content">
-    <h1 class="hero__title">Выберите направление и вуз осознанно</h1>
-    <p class="hero__text">Пройдите профтест, узнайте свои склонности и посмотрите, в какие московские вузы можно поступить с вашими баллами ЕГЭ.</p>
-    <a class="button button--primary" href="{% url 'proftests:list' %}">Пройти профтест</a>
-  </div>
-</section>
-{% endblock %}
+{% block title %}{{ SITE_NAME }} — что делать после школы?{% endblock %}
+{% block description %}Профориентация для школьников 9–11 классов в Москве. Изучи профессии и выбери, что попробовать или куда поступать.{% endblock %}
+{% block page_class %}page--home{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
 
 {% block content %}
-<section class="steps">
-  <h2 class="section-title">Как это работает</h2>
-  <ol class="steps__list">
-    <li class="steps__item">
-      <h3>Профтест</h3>
-      <p>Короткий опросник покажет, к какому типу профессий у вас есть склонность.</p>
-      <a href="{% url 'proftests:list' %}">Перейти к тестам</a>
-    </li>
-    <li class="steps__item">
-      <h3>Подбор программ</h3>
-      <p>Введите баллы ЕГЭ или ожидаемые баллы по пробным экзаменам и узнайте свои шансы: «амбициозно», «реалистично» или «страховка».</p>
-      <a href="{% url 'admissions:programs' %}">Подобрать программы</a>
-    </li>
-    <li class="steps__item">
-      <h3>Стратегия</h3>
-      <p>ИИ-помощник составит персональную стратегию поступления по вашим результатам.</p>
-      <a href="{% url 'proftests:strategy' %}">Моя стратегия</a>
-    </li>
-  </ol>
+<section class="start" aria-labelledby="main-heading">
+  <div class="intro">
+    <p class="scope">Для 9–11 классов в Москве</p>
+    <h1 id="main-heading">Что делать после школы?</h1>
+    <p class="intro__summary">Изучи профессии и выбери, что попробовать или куда поступать.</p>
+  </div>
+
+  <fieldset class="grades">
+    <legend>В каком ты классе?</legend>
+    <div class="grade-options">
+      <label class="grade">
+        <input type="radio" name="grade" value="9" checked>
+        <strong>9 класс</strong>
+        <span>Профиль или колледж</span>
+      </label>
+      <label class="grade">
+        <input type="radio" name="grade" value="10">
+        <strong>10 класс</strong>
+        <span>Направление и ЕГЭ</span>
+      </label>
+      <label class="grade">
+        <input type="radio" name="grade" value="11">
+        <strong>11 класс</strong>
+        <span>Выбор вуза</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="grade-steps" aria-live="polite">
+    <section class="next-step" data-grade="9">
+      <div>
+        <p class="next-step__label">Ближайший шаг</p>
+        <h2>Определи свои интересы</h2>
+        <p class="next-step__description">Профтест подскажет, какие занятия тебе ближе. Это поможет выбрать школьный профиль или направление в колледже.</p>
+      </div>
+      <a class="button button--primary" href="{% url 'proftests:list' %}">Пройти профтест</a>
+    </section>
+    <section class="next-step" data-grade="10">
+      <div>
+        <p class="next-step__label">Ближайший шаг</p>
+        <h2>Изучи интересные профессии</h2>
+        <p class="next-step__description">Посмотри, чем занимаются специалисты и какие школьные предметы связаны с их работой.</p>
+      </div>
+      <a class="button button--primary" href="{% url 'careers:list' %}">Открыть каталог профессий</a>
+    </section>
+    <section class="next-step" data-grade="11">
+      <div>
+        <p class="next-step__label">Ближайший шаг</p>
+        <h2>Подбери программы по баллам</h2>
+        <p class="next-step__description">Введи ожидаемые или полученные баллы ЕГЭ, чтобы посмотреть варианты поступления в московские вузы.</p>
+      </div>
+      <a class="button button--primary" href="{% url 'admissions:programs' %}">Подобрать программы</a>
+    </section>
+  </div>
+
+  <div class="hero-photo">
+    <img src="{% static 'img/photos/home-students.jpg' %}" width="1600" height="1067" fetchpriority="high"
+         alt="Школьники работают за ноутбуком вместе с наставником">
+  </div>
+</section>
+
+<section class="start-tools" aria-labelledby="tools-heading">
+  <h2 id="tools-heading">Можно начать и отсюда</h2>
+  <ul class="tool-links">
+    <li><a href="{% url 'proftests:list' %}"><strong>Профтесты</strong><span>Понять, какие занятия тебе подходят</span></a></li>
+    <li><a href="{% url 'careers:list' %}"><strong>Каталог профессий</strong><span>Узнать, чем занимаются специалисты</span></a></li>
+    <li><a href="{% url 'admissions:programs' %}"><strong>Подбор программ</strong><span>Найти программы по баллам ЕГЭ</span></a></li>
+  </ul>
 </section>
 {% endblock %}

@@ -2,26 +2,46 @@
 {% load russian %}
 
 {% block title %}Подбор программ — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>Подбор программ</h1>
-<p>Введите баллы ЕГЭ или ожидаемые баллы по результатам пробных экзаменов. Предметы, которые вы не сдаёте, оставьте пустыми.</p>
-
-<form method="post">
-  {% csrf_token %}
-  <div class="scores-grid">
-    {% for f in fields %}
-      <label for="{{ f.code }}">{{ f.label }}</label>
-      <input id="{{ f.code }}" name="{{ f.code }}" type="number" min="0" max="100" value="{{ f.value }}">
-    {% endfor %}
+<header class="section-banner">
+  <div>
+    <h1>Подбор программ</h1>
+    <p>Сравните свои баллы ЕГЭ с проходными баллами московских вузов. Для подбора можно использовать результаты пробных экзаменов.</p>
   </div>
-  <button class="button button--primary" type="submit">Показать варианты</button>
-</form>
+  {% if results is not None %}<a class="button" href="#program-results">К результатам</a>{% endif %}
+</header>
+
+<div class="work-split">
+  <form class="panel score-sheet" method="post" aria-labelledby="scores-heading" action="{% url 'admissions:programs' %}#program-results">
+    {% csrf_token %}
+    <h2 id="scores-heading">Баллы по предметам</h2>
+    <p class="note">Укажите от 0 до 100 баллов. Оставьте пустыми предметы, которые не сдаёте.</p>
+    {% include "admissions/includes/score_fields.html" with score_fields=common_fields only %}
+    <details class="extra-subjects"{% if has_additional_scores %} open{% endif %}>
+      <summary>Другие предметы ЕГЭ</summary>
+      {% include "admissions/includes/score_fields.html" with score_fields=additional_fields only %}
+    </details>
+    <button class="button button--primary" type="submit">Показать варианты</button>
+  </form>
+
+  <aside class="panel panel--blue">
+    <h2>Как читать подбор</h2>
+    <p>Сначала сравните свою сумму с ожидаемым проходным баллом. Затем проверьте набор предметов и источник данных в карточке программы.</p>
+    <a class="callout-link" href="{% url 'pages:about' %}#calculation">Как считаются шансы</a>
+  </aside>
+</div>
 
 {% if results is not None %}
-  <h2>Результат</h2>
+<section class="program-results" id="program-results" aria-labelledby="program-results-heading">
+  <div class="catalog-heading">
+    <h2 id="program-results-heading">Результаты подбора</h2>
+    <p class="note">Показано {{ results|length }} из {{ total|plural:"программы,программ,программ" }}</p>
+  </div>
 
-  <form method="get" class="filters">
+  <div class="work-split work-split--filter">
+  <form method="get" class="panel program-filters" action="{% url 'admissions:programs' %}#program-results">
     <input type="hidden" name="filtered" value="1">
     <div class="filters__row">
       <label for="university">Вуз</label>
@@ -36,29 +56,33 @@
       <label for="q">Поиск</label>
       <input id="q" name="q" type="search" value="{{ query }}" placeholder="Название или факультет">
     </div>
-    <fieldset class="filters__categories">
+    <fieldset>
       <legend>Шансы</legend>
       {% for c in categories %}
-        <label>
+        <label class="subject-choice">
           <input type="checkbox" name="category" value="{{ c.name }}"{% if c.checked %} checked{% endif %}>
           {{ c.name|capfirst }} ({{ c.count }})
         </label>
       {% endfor %}
     </fieldset>
-    <button class="button button--primary" type="submit">Применить</button>
-    <a href="{% url 'admissions:programs' %}">Сбросить</a>
+    <div class="actions">
+      <button class="button button--primary" type="submit">Применить</button>
+      <a href="{% url 'admissions:programs' %}#program-results">Сбросить</a>
+    </div>
   </form>
 
-  <p class="note">Показано: {{ results|length }} из {{ total|plural:"программы,программ,программ" }}, подходящих по предметам.</p>
+  <div class="program-list">
   {% for r in results %}
-    <div class="card">
-      <strong>{{ r.university }}</strong>, {{ r.name }}
-      {% if not r.verified %}
-        <span class="badge badge--unverified" title="Данные взяты из открытых источников и ещё не сверены вручную">Не проверено</span>
-      {% endif %}
-      <br>
-      {% if r.faculty %}<span class="note">{{ r.faculty }}</span><br>{% endif %}
-      Шансы:
+    <article class="program-entry">
+      <header class="program-entry__header">
+        <div>
+          <h3>{{ r.name }}</h3>
+          <p class="note">{{ r.university }}{% if r.faculty %}, {{ r.faculty }}{% endif %}</p>
+        </div>
+        <div class="item-meta">
+        {% if not r.verified %}
+          <span class="badge badge--unverified" title="Данные взяты из открытых источников и ещё не сверены вручную">Не проверено</span>
+        {% endif %}
       {% if r.category == "реалистично" %}
         <span class="badge badge--realistic">{{ r.category|capfirst }}</span>
       {% elif r.category == "амбициозно" %}
@@ -70,16 +94,19 @@
       {% else %}
         <span class="badge badge--blocked">{{ r.category|capfirst }}</span>
       {% endif %}
+        </div>
+      </header>
+      <dl class="program-entry__scores">
+        <div><dt>Ваши баллы</dt><dd>{{ r.total }}</dd></div>
+        <div><dt>Ожидаемый проходной</dt><dd>{{ r.reference|floatformat:0 }}</dd></div>
+        <div><dt>Разница в баллах</dt><dd>{% if r.margin_points > 0 %}+{% endif %}{{ r.margin_points|floatformat:0 }}</dd></div>
+      </dl>
+      {% if r.below_minimum %}
+        <p class="alert alert--warning">Минимальный балл не набран по следующим предметам: {{ r.below_minimum|join:", "|lower }}.</p>
+      {% endif %}
+      <details>
+        <summary>Предметы и условия обучения</summary>
       <p class="note">
-        Ваша сумма — {{ r.total|plural:"балл,балла,баллов" }}, ожидаемый проходной балл — {{ r.reference|floatformat:0 }}.
-        {% if r.margin_points > 0 %}
-          Запас — {{ r.margin_points|plural:"балл,балла,баллов" }}.
-        {% elif r.margin_points < 0 %}
-          Не хватает {{ r.margin_points|plural:"балла,баллов,баллов" }}.
-        {% else %}
-          Ваша сумма равна ожидаемому проходному баллу.
-        {% endif %}
-        <br>
         Оценка по данным за {{ r.years|plural:"год,года,лет" }}{% if r.years > 1 %}{% if r.trend >= 0.5 %}: проходной балл растёт в среднем на {{ r.trend|plural:"балл,балла,баллов" }} в год{% elif r.trend <= -0.5 %}: проходной балл снижается в среднем на {{ r.trend|plural:"балл,балла,баллов" }} в год{% else %}: проходной балл почти не меняется{% endif %}{% endif %}.
         <br>
         Засчитаны предметы: {{ r.subjects|join:", "|lower }}.
@@ -97,17 +124,17 @@
           {% endif %}
         </p>
       {% endif %}
-      {% if r.below_minimum %}
-        <p class="note">Не набран минимальный балл по {% if r.below_minimum|length == 1 %}предмету{% else %}предметам{% endif %}: {{ r.below_minimum|join:", "|lower }}.</p>
-      {% endif %}
-    </div>
+      </details>
+    </article>
   {% empty %}
     {% if total %}
-      <p>Под выбранные фильтры программ нет. Отметьте другие категории или выберите все вузы.</p>
+      <p class="panel">Под выбранные фильтры программ нет. Отметьте другие категории или выберите все вузы.</p>
     {% else %}
-      <p>В базе пока нет программ, куда можно поступить с вашим набором предметов.</p>
+      <p class="panel">В базе пока нет программ, куда можно поступить с вашим набором предметов.</p>
     {% endif %}
   {% endfor %}
-  <p class="note">Это ориентир, а не гарантия поступления.</p>
+  </div>
+  </div>
+</section>
 {% endif %}
 {% endblock %}

@@ -1,33 +1,61 @@
 {% extends "base.html" %}
 
 {% block title %}{{ test.title }} — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>{{ test.title }}</h1>
-<p>{{ test.instruction }}</p>
+<header class="section-banner">
+  <div>
+    <a class="back-link" href="{% url 'proftests:detail' test.code %}">← О тесте</a>
+    <h1>{{ test.title }}</h1>
+    {% if test.instruction %}<p>{{ test.instruction }}</p>{% endif %}
+  </div>
+</header>
 
 {% if missing %}
   <div class="alert alert--error" role="alert">
-    Ответьте, пожалуйста, на все вопросы. Пропущены: {{ missing|join:", " }}.
+    Ответьте, пожалуйста, на все вопросы. Пропущены:
+    {% for number in missing %}<a href="#question-{{ number }}">{{ number }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
   </div>
 {% endif %}
 
+<div class="work-split quiz-layout">
+{% if questions %}
+  <aside class="quiz-nav panel" aria-labelledby="quiz-nav-title">
+    <h2 id="quiz-nav-title">Ход теста</h2>
+    <div class="quiz-progress" hidden>
+      <label for="quiz-progress">Отвечено <span id="quiz-answered">0</span> из {{ questions|length }}</label>
+      <progress id="quiz-progress" max="{{ questions|length }}" value="0"></progress>
+    </div>
+    <details class="quiz-index">
+      <summary>Перейти к вопросу</summary>
+      <div class="quiz-nav__links">
+        {% for question in questions %}
+          <a href="#question-{{ question.order }}" aria-label="Вопрос {{ question.order }}">{{ question.order }}</a>
+        {% endfor %}
+      </div>
+    </details>
+  </aside>
+{% endif %}
 <form class="quiz" method="post">
   {% csrf_token %}
   {% for question in questions %}
-    <fieldset class="quiz__question{% if question.order in missing %} is-missing{% endif %}">
+    <fieldset id="question-{{ question.order }}" class="quiz__question{% if question.order in missing %} is-missing{% endif %}">
       <legend class="quiz__number">
-        {{ question.order }}.{% if question.text %} {{ question.text }}{% endif %}
+        {% if question.text %}<span>{{ question.order }}.</span> {{ question.text }}{% else %}Вопрос {{ question.order }}{% endif %}
       </legend>
-      {% for option in question.options.all %}
-        <label class="quiz__option">
-          <input type="radio" name="q{{ question.pk }}" value="{{ option.pk }}"
-            {% if option.pk == question.selected %}checked{% endif %}>
-          <span>{{ option.text }}</span>
-        </label>
-      {% endfor %}
+      <div class="quiz__options">
+        {% for option in question.options.all %}
+          <label class="quiz__option">
+            <input type="radio" name="q{{ question.pk }}" value="{{ option.pk }}"
+              {% if option.pk == question.selected %}checked{% endif %}>
+            <span>{{ option.text }}</span>
+          </label>
+        {% endfor %}
+      </div>
     </fieldset>
   {% endfor %}
   <button class="button button--primary" type="submit">Узнать результат</button>
 </form>
+</div>
 {% endblock %}

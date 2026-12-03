@@ -3,11 +3,12 @@
 | Что | Где |
 |---|---|
 | Цвета, шрифты, размеры | `css/main.css`, блок `:root` в начале файла |
-| Логотип в шапке | `img/logo.svg` (заменить файл) |
+| Знак в шапке | `css/main.css`, класс `.brand-mark` |
 | Иконка во вкладке браузера | `img/favicon.svg` |
-| Фото для баннера на главной | `img/hero.jpg`, затем раскомментировать строку в `pages/templates/pages/home.html` |
+| Фото на главной | `img/photos/home-students.jpg`, подключено в `pages/templates/pages/home.html` |
+| Макет главной | `css/home.css` |
+| Макеты внутренних страниц | `css/sections.css` |
 | Другие фото | `img/photos/` |
-| Логотипы партнёров в подвале | `img/partners/`, пример в `templates/includes/footer.html` |
 | Скрипты | `js/main.js` |
 
 Общий каркас страниц: `templates/base.html`, шапка и подвал: `templates/includes/`.

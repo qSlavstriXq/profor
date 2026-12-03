@@ -1,18 +1,30 @@
 {% extends "base.html" %}
 
 {% block title %}{{ test.title }} — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>{{ test.title }}</h1>
-<p>{{ test.description }}</p>
+<header class="section-banner">
+  <div>
+    <a class="back-link" href="{% url 'proftests:list' %}">← Все профтесты</a>
+    <h1>{{ test.title }}</h1>
+    {% if test.description %}<p>{{ test.description }}</p>{% endif %}
+  </div>
+</header>
 
-<h2>Инструкция</h2>
-<p>{{ test.instruction }}</p>
-<p class="note">Вопросов: {{ test.questions.count }}. Правильных и неправильных ответов нет.</p>
-
-<a class="button button--primary" href="{% url 'proftests:take' test.code %}">Начать тест</a>
-
-{% if test.source %}
-  <p class="note">Методика: {{ test.source }}</p>
-{% endif %}
+<div class="work-split work-split--reader">
+  <section class="panel" aria-labelledby="test-instructions">
+    <h2 id="test-instructions">Как пройти тест</h2>
+    <p class="instruction">{{ test.instruction|default:"Выберите один вариант для каждого вопроса." }}</p>
+    {% if test.kind != "knowledge" %}<p>Правильных и неправильных ответов нет.</p>{% endif %}
+    <a class="button button--primary" href="{% url 'proftests:take' test.code %}">Начать тест</a>
+  </section>
+  <aside class="panel panel--blue">
+    <dl class="test-facts">
+      <div><dt>Тип теста</dt><dd>{{ test.get_kind_display }}</dd></div>
+      <div><dt>Количество вопросов</dt><dd>{{ test.questions.count }}</dd></div>
+      {% if test.source %}<div><dt>Методика</dt><dd>{{ test.source }}</dd></div>{% endif %}
+    </dl>
+  </aside>
+</div>
 {% endblock %}

@@ -2,45 +2,65 @@
 {% load russian %}
 
 {% block title %}Профессии — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>Профессии</h1>
-<p>В каталоге {{ total|plural:"профессия,профессии,профессий" }}. Пройдите профтест, и мы подскажем, какие из них подходят именно вам.</p>
+<header class="section-banner">
+  <div>
+    <h1>Профессии</h1>
+    <p>Узнайте, чем занимаются специалисты, какие школьные предметы им пригодились и где можно учиться.</p>
+  </div>
+  <span class="banner-stat">В каталоге<br>{{ total|plural:"профессия,профессии,профессий" }}</span>
+</header>
 
-<form method="get" class="filters">
-  <fieldset class="filters__categories">
-    <legend>Предметы</legend>
-    {% for s in subjects %}
-      <label>
-        <input type="checkbox" name="subject" value="{{ s.code }}"{% if s.checked %} checked{% endif %}>
-        {{ s.name }}
-      </label>
-    {% endfor %}
-  </fieldset>
-  <button class="button button--primary" type="submit">Применить</button>
-  {% if filtered %}<a href="{% url 'careers:list' %}">Сбросить</a>{% endif %}
-</form>
-
-{% if filtered %}
-  <p class="note">Профессии, где пригодятся все выбранные предметы: {{ professions|length }} из {{ total }}.</p>
-{% endif %}
-
-<div class="cards">
-  {% for profession in professions %}
-    <article class="card">
-      <h2 class="card__title">{{ profession.title }}</h2>
-      {% if not profession.verified %}
-        <span class="badge badge--unverified" title="Описание составлено нами и ещё не проверено экспертом">Не проверено</span>
-      {% endif %}
-      <p class="card__text">{{ profession.description|truncatewords:20 }}</p>
-      <a class="button" href="{% url 'careers:detail' profession.code %}">Подробнее</a>
-    </article>
-  {% empty %}
-    {% if filtered %}
-      <p>Профессий, где пригодятся сразу все выбранные предметы, нет. Уберите один из предметов.</p>
-    {% else %}
-      <p>Профессий пока нет. Загрузите их командой <code>python manage.py load_professions</code>.</p>
+<div class="work-split work-split--filter">
+  <aside class="work-rail">
+    {% if subjects %}
+      <details class="panel subject-filter" open>
+        <summary>Школьные предметы</summary>
+        <form method="get" aria-label="Фильтр по предметам" action="{% url 'careers:list' %}#career-catalog-heading">
+          <p class="note">Покажем профессии, где пригодятся все выбранные предметы.</p>
+          <div class="subject-filter__options">
+            {% for s in subjects %}
+              <label class="subject-choice">
+                <input type="checkbox" name="subject" value="{{ s.code }}"{% if s.checked %} checked{% endif %}>
+                {{ s.name }}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="actions">
+            <button class="button button--primary" type="submit">Применить</button>
+            {% if filtered %}<a href="{% url 'careers:list' %}#career-catalog-heading">Сбросить</a>{% endif %}
+          </div>
+        </form>
+      </details>
     {% endif %}
-  {% endfor %}
+  </aside>
+  <section aria-labelledby="career-catalog-heading">
+    <div class="catalog-heading">
+      <h2 id="career-catalog-heading">Каталог</h2>
+      {% if filtered %}<p class="note">Найдено {{ professions|length }} из {{ total }}</p>{% endif %}
+    </div>
+    {% if professions %}
+      <div class="career-list">
+        {% for profession in professions %}
+          <a class="career-entry" href="{% url 'careers:detail' profession.code %}" aria-labelledby="career-{{ profession.code }}">
+            <h3 id="career-{{ profession.code }}">{{ profession.title }}</h3>
+            <p>{{ profession.description|truncatewords:24 }}</p>
+            <div class="career-entry__footer">
+              {% if not profession.verified %}
+                <span class="badge badge--unverified" title="Описание составлено нами и ещё не проверено экспертом">Не проверено</span>
+              {% endif %}
+              <span class="record-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% elif filtered %}
+      <p class="panel empty-state">Профессий, где пригодятся сразу все выбранные предметы, нет. Уберите один из предметов.</p>
+    {% else %}
+      <p class="panel empty-state">Профессии появятся здесь, когда каталог пополнится.</p>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

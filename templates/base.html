@@ -10,17 +10,17 @@
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
 
   {# Шрифты, подключение внешних стилей и т. п. добавляйте сюда #}
-  <link rel="stylesheet" href="{% static 'css/main.css' %}">
-  {% block extra_head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}?v=2">
+  {% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/sections.css' %}?v=2">
+  {% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body>
 
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
   {% include "includes/header.html" %}
 
-  {# Большой баннер с фото под шапкой. На главной он есть, на остальных страницах пустой #}
-  {% block hero %}{% endblock %}
-
-  <main class="page">
+  <main id="main-content" class="page {% block page_class %}{% endblock %}" tabindex="-1">
     <div class="container">
       {# Короткие сообщения после действий, например «не удалось связаться с ИИ» #}
       {% for message in messages %}
@@ -32,7 +32,7 @@
 
   {% include "includes/footer.html" %}
 
-  <script src="{% static 'js/main.js' %}" defer></script>
+  <script src="{% static 'js/main.js' %}?v=2" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -61,7 +61,9 @@ class TestValidation(SimpleTestCase):
         data = read_test_file(DATA_DIR / "holland.json")
         self.assertEqual(validate_test_data(data), [])
         self.assertEqual(len(data["questions"]), 42)
-        self.assertFalse(data["is_active"])  # черновик, пока психологи не сверят
+        self.assertTrue(data["is_active"])
+        self.assertIn("черновик", data["title"].lower())
+        self.assertIn("не сверены", data["description"])
         # В опроснике Голланда по каждому из шести типов ровно 14 профессий
         for scale in data["scales"]:
             self.assertEqual(max_points(data, scale["code"]), 14)
@@ -173,7 +175,7 @@ class TestTakeTest(TestCase):
     def test_missing_answer_shows_form_again(self):
         response = self.answer([0])  # на второй вопрос не ответили
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Пропущены: 2")
+        self.assertContains(response, '<a href="#question-2">2</a>', html=True)
         self.assertFalse(Attempt.objects.exists())
         self.assertFalse(Participant.objects.exists())  # участник не создаётся зря
 
@@ -184,7 +186,7 @@ class TestTakeTest(TestCase):
             f"q{second.pk}": second.options.first().pk,
         }
         response = self.client.post("/tests/mini/take/", data)
-        self.assertContains(response, "Пропущены: 1")
+        self.assertContains(response, '<a href="#question-1">1</a>', html=True)
 
     def test_second_test_uses_same_participant(self):
         self.answer([0, 0])

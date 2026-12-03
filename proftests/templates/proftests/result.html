@@ -1,35 +1,42 @@
 {% extends "base.html" %}
 
 {% block title %}Результат: {{ attempt.test.title }} — {{ SITE_NAME }}{% endblock %}
+{% block page_class %}workspace{% endblock %}
 
 {% block content %}
-<h1>Ваш результат</h1>
-<p>{{ attempt.test.title }}, {{ attempt.finished_at|date:"j E Y" }}</p>
+<header class="section-banner">
+  <div>
+    <a class="back-link" href="{% url 'proftests:my_results' %}">← Мои результаты</a>
+    <h1>Ваш результат</h1>
+    <p>{{ attempt.test.title }}, {{ attempt.finished_at|date:"j E Y" }}</p>
+  </div>
+  <a class="button" href="{% url 'proftests:strategy' %}">Открыть стратегию</a>
+</header>
 
-<div class="code-box">
-  Ваш код участника: <strong class="code-box__code">{{ attempt.participant.code }}</strong>
-  <p class="note">Запишите его: по коду можно вернуться к результатам с другого устройства.</p>
-</div>
-{% with participant=attempt.participant %}{% include "proftests/includes/grade_form.html" %}{% endwith %}
-
+<div class="work-split">
+<div class="detail-sections">
+{% if rows %}
+<section class="result-section" aria-labelledby="score-details">
+<h2 class="work-heading" id="score-details">Баллы по шкалам</h2>
 <div class="results">
   {% for row in rows %}
     <article class="result{% if forloop.first %} result--top{% endif %}">
-      <h2 class="result__name">{{ row.name }}</h2>
-      {# Полоска результата: ширину задаёт значение points из max_points #}
-      <meter class="result__meter" min="0" max="{{ row.max_points }}" value="{{ row.points }}"></meter>
-      <p class="result__points">
-        {{ row.points }} из {{ row.max_points }}{% if attempt.test.kind == "knowledge" %} правильных{% endif %}
-        {% if row.interpretation %}— {{ row.interpretation.level }}{% endif %}
-      </p>
+      <div class="result__heading">
+        <h3 class="result__name" id="scale-{{ forloop.counter }}">{{ row.name }}</h3>
+        <p class="result__points">{{ row.points }} из {{ row.max_points }}</p>
+      </div>
+      <meter class="result__meter" aria-labelledby="scale-{{ forloop.counter }}" min="0" max="{{ row.max_points }}" value="{{ row.points }}"></meter>
+      {% if row.interpretation %}<span class="badge badge--safe">{{ row.interpretation.level }}</span>{% endif %}
       {% if row.interpretation %}<p>{{ row.interpretation.text }}</p>{% endif %}
       <p class="note">{{ row.description }}</p>
     </article>
   {% endfor %}
 </div>
+</section>
+{% endif %}
 
 {% if professions %}
-<section class="strategy__section">
+<section class="panel">
   <h2>Какие профессии вам подходят</h2>
   <ul class="professions-fit">
     {% for item in professions %}
@@ -42,10 +49,21 @@
   {% if more_professions %}<p><a href="{% url 'careers:list' %}">Все профессии</a></p>{% endif %}
 </section>
 {% endif %}
-
-<p>
-  <a class="button button--primary" href="{% url 'proftests:strategy' %}">Моя стратегия</a>
-  <a class="button" href="{% url 'admissions:programs' %}">Подобрать программы</a>
-  <a class="button" href="{% url 'proftests:my_results' %}">Все мои результаты</a>
-</p>
+</div>
+<aside class="work-rail">
+  <section class="panel panel--blue member-settings">
+    <h2>Код участника</h2>
+    <strong class="member-code">{{ attempt.participant.code }}</strong>
+    <p class="note">Сохраните код, чтобы открыть результаты на другом устройстве.</p>
+    {% with participant=attempt.participant %}{% include "proftests/includes/grade_form.html" %}{% endwith %}
+  </section>
+  <section class="panel">
+    <h2>Что дальше</h2>
+    <ul class="record-list">
+      <li><a href="{% url 'careers:list' %}">Посмотреть профессии</a></li>
+      <li><a href="{% url 'admissions:programs' %}">Подобрать программы</a></li>
+    </ul>
+  </section>
+</aside>
+</div>
 {% endblock %}

@@ -1,27 +1,19 @@
-{% load static %}
-{# Шапка сайта: логотип и меню. Активный пункт меню получает класс is-active #}
 {% with ns=request.resolver_match.namespace name=request.resolver_match.url_name %}
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="logo" href="{% url 'pages:home' %}">
-      {# Логотип: замените файл static/img/logo.svg на свой #}
-      <img class="logo__image" src="{% static 'img/logo.svg' %}" alt="" width="40" height="40">
-      <span class="logo__text">{{ SITE_NAME }}</span>
+    <a class="brand" href="{% url 'pages:home' %}"{% if ns == 'pages' and name == 'home' %} aria-current="page"{% endif %}>
+      <span class="brand-mark" aria-hidden="true"></span>{{ SITE_NAME }}
     </a>
-
-    <nav class="nav" aria-label="Основное меню">
-      <a class="nav__link{% if ns == 'pages' and name == 'home' %} is-active{% endif %}"
-         href="{% url 'pages:home' %}">Главная</a>
-      <a class="nav__link{% if ns == 'proftests' and name != 'my_results' and name != 'strategy' %} is-active{% endif %}"
-         href="{% url 'proftests:list' %}">Профтесты</a>
-      <a class="nav__link{% if ns == 'careers' %} is-active{% endif %}"
-         href="{% url 'careers:list' %}">Профессии</a>
-      <a class="nav__link{% if ns == 'admissions' %} is-active{% endif %}"
-         href="{% url 'admissions:programs' %}">Подбор программ</a>
-      <a class="nav__link{% if name == 'my_results' or name == 'strategy' %} is-active{% endif %}"
-         href="{% url 'proftests:my_results' %}">Мои результаты</a>
-      <a class="nav__link{% if ns == 'pages' and name == 'about' %} is-active{% endif %}"
-         href="{% url 'pages:about' %}">О проекте</a>
+    <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Меню</button>
+    <nav id="site-nav" class="site-nav" aria-label="Разделы сайта">
+      <a href="{% url 'proftests:list' %}"{% if ns == 'proftests' and name != 'my_results' and name != 'strategy' %}
+         aria-current="{% if name == 'list' %}page{% else %}true{% endif %}"{% endif %}>Профтесты</a>
+      <a href="{% url 'careers:list' %}"{% if ns == 'careers' %}
+         aria-current="{% if name == 'list' %}page{% else %}true{% endif %}"{% endif %}>Профессии</a>
+      <a href="{% url 'admissions:programs' %}"{% if ns == 'admissions' %} aria-current="page"{% endif %}>Подбор программ</a>
+      <a class="results-link" href="{% url 'proftests:my_results' %}"{% if ns == 'proftests' %}
+         {% if name == 'my_results' %}aria-current="page"{% elif name == 'strategy' %}aria-current="true"{% endif %}
+         {% endif %}>Мои результаты</a>
     </nav>
   </div>
 </header>

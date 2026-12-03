@@ -1,0 +1,8 @@
+<div class="scores-grid">
+  {% for field in score_fields %}
+    <div class="scores-grid__field">
+      <label for="{{ field.code }}">{{ field.label }}</label>
+      <input id="{{ field.code }}" name="{{ field.code }}" type="number" min="0" max="100" value="{{ field.value }}">
+    </div>
+  {% endfor %}
+</div>
