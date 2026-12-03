@@ -188,6 +188,9 @@
 .extra-subjects[open] summary { margin-bottom: 6px; }
 .score-sheet, .program-results { scroll-margin-top: 16px; }
 .program-results { margin-top: 32px; }
+.program-results .catalog-heading { margin-bottom: 16px; }
+.program-results .catalog-heading h2 { font-size: clamp(1.65rem, 3.2vw, 2.3rem); }
+.program-results .catalog-heading .note { font-size: 1rem; font-weight: 650; }
 .program-filters { display: grid; gap: 12px; }
 .program-filters .filters__row { font-weight: 650; }
 .program-filters fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
@@ -204,15 +207,16 @@
   background: var(--color-card);
 }
 .program-entry__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
-.program-entry__header h3 { margin: 0; }
-.program-entry__header p { margin: 4px 0 0; }
+.program-entry__header h3 { margin: 0; font-size: clamp(1.2rem, 2.2vw, 1.5rem); }
+.program-entry__header p { margin: 5px 0 0; font-size: 1rem; }
+.program-entry__header .badge { font-size: .9rem; font-weight: 650; }
 .program-entry .alert { margin: 0; }
 .program-entry__scores { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
 .program-entry__scores div { background: var(--color-bg); border-radius: 8px; padding: 8px 10px; }
-.program-entry__scores dt { color: var(--color-muted); font-size: .85rem; }
-.program-entry__scores dd { margin: 0; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.program-entry__scores dt { color: var(--color-text); font-size: .95rem; font-weight: 650; }
+.program-entry__scores dd { margin: 2px 0 0; font-size: clamp(1.45rem, 2.8vw, 1.85rem); font-weight: 800; font-variant-numeric: tabular-nums; }
 .program-entry details summary { min-height: 44px; align-content: center; color: var(--color-primary); cursor: pointer; font-weight: 680; }
-.program-entry details p { margin-block: 6px 12px; }
+.program-entry details p { margin-block: 6px 12px; font-size: 1rem; }
 .program-entry a { font-weight: 650; }
 
 .access-form { display: grid; justify-items: start; gap: 12px; }
